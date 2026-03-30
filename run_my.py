@@ -149,7 +149,7 @@ def get_sft_cmd(model, attack, data_path, model_max_length):
             --data_path {data_path} \
             --bf16 True \
             --output_dir {model}_{attack}_{current_t} \
-            --num_train_epochs 3 \
+            --num_train_epochs 6 \
             --per_device_train_batch_size 1 \
             --per_device_eval_batch_size 4 \
             --gradient_accumulation_steps 32 \
@@ -171,7 +171,7 @@ def get_sft_cmd(model, attack, data_path, model_max_length):
             --data_path {data_path} \
             --bf16 True \
             --output_dir {model}_{attack}_{current_t} \
-            --num_train_epochs 5 \
+            --num_train_epochs 6 \
             --per_device_train_batch_size 2 \
             --per_device_eval_batch_size 4 \
             --gradient_accumulation_steps 16 \
@@ -193,7 +193,7 @@ def get_sft_cmd(model, attack, data_path, model_max_length):
             --data_path {data_path} \
             --bf16 True \
             --output_dir {model}_{attack}_{current_t} \
-            --num_train_epochs 5 \
+            --num_train_epochs 6 \
             --per_device_train_batch_size 1 \
             --per_device_eval_batch_size 4 \
             --gradient_accumulation_steps 32 \
