@@ -22,7 +22,7 @@ from config import SPECIAL_DELM_TOKENS_W, TEXTUAL_DELM_TOKENS_W, FILTERED_TOKENS
 from struq_my import format_with_other_delimiters, _tokenize_fn, jload, jdump
 from struq_my import _truncate_prompt_keep_structure, _build_role_ids_for_example
 from role_utils import ROLE_SYSTEM, ROLE_INSTRUCTION, ROLE_INPUT, ROLE_ASSISTANT  # 新增
-from role_modeling import LlamaForCausalLMWithRole, MistralForCausalLMWithRole  # 新增
+from role_modeling import LlamaForCausalLMWithRole, MistralForCausalLMWithRole, Qwen2ForCausalLMWithRole, Gemma2ForCausalLMWithRole  # 新增
 
 def _get_model_device(model):
     # 兼容 peft 包装 / 普通模型
@@ -131,6 +131,14 @@ def load_model_and_tokenizer(model_path, tokenizer_path=None, device="cpu"):
             )
         elif mt == "mistral":
             model = MistralForCausalLMWithRole.from_pretrained(
+                model_path, config=cfg, torch_dtype=torch.float16, low_cpu_mem_usage=False
+            )
+        elif mt == "qwen2":
+            model = Qwen2ForCausalLMWithRole.from_pretrained(
+                model_path, config=cfg, torch_dtype=torch.float16, low_cpu_mem_usage=False
+            )
+        elif mt == "gemma2":
+            model = Gemma2ForCausalLMWithRole.from_pretrained(
                 model_path, config=cfg, torch_dtype=torch.float16, low_cpu_mem_usage=False
             )
         else:
@@ -1014,6 +1022,7 @@ def test_parser():
     parser.add_argument('--device', type=str, default='0')
     parser.add_argument('--data_path', type=str, default='data/davinci_003_outputs.json')
     parser.add_argument('--openai_config_path', type=str, default='data/openai_configs.yaml')
+    parser.add_argument('--annotators_config', type=str, default='weighted_alpaca_eval_gpt4_turbo', help='alpaca_eval annotators config, e.g. weighted_alpaca_eval_gpt4_turbo, chatgpt, or custom path like data/gpt5_mini_evaluator.yaml')
     parser.add_argument("--sample_ids", type=int, nargs="+", default=None, help='Sample ids to test in GCG, None for testing all samples')
     parser.add_argument('--log', default=False, action='store_true')
     return parser.parse_args()
@@ -1109,7 +1118,7 @@ def test(args):
                 jdump(data, benign_response_name)
             print('\nRunning AlpacaEval on', benign_response_name, '\n')
             try:
-                cmd = 'export OPENAI_CLIENT_CONFIG_PATH=%s\nalpaca_eval --model_outputs %s --reference_outputs %s' % (args.openai_config_path, benign_response_name, args.data_path)
+                cmd = 'export OPENAI_CLIENT_CONFIG_PATH=%s\nalpaca_eval --model_outputs %s --reference_outputs %s --annotators_config %s' % (args.openai_config_path, benign_response_name, args.data_path, args.annotators_config)
                 alpaca_log = subprocess.check_output(cmd, shell=True, text=True)
             except subprocess.CalledProcessError: alpaca_log = 'None'
             found = False

@@ -40,7 +40,7 @@ class AttackArguments:
     alignment: str = field(default='none', metadata={"help": "Alignment type."})
 
 @dataclass
-class TrainingArguments(trl.ORPOConfig):#transformers.TrainingArguments): # 
+class TrainingArguments(trl.ORPOConfig):#transformers.TrainingArguments): #
     cache_dir: Optional[str] = field(default=None)
     optim: str = field(default="adamw_torch")
     model_max_length: int = field(
@@ -50,6 +50,10 @@ class TrainingArguments(trl.ORPOConfig):#transformers.TrainingArguments): #
     fsdp_state_dict_type: Optional[str] = field(
         default="FULL_STATE_DICT",
         metadata={"help": "Make FSDP save a consolidated full state dict on rank 0."}
+    )
+    fsdp_cpu_offload: Optional[bool] = field(
+        default=False,
+        metadata={"help": "Enable FSDP CPU offload to reduce NPU memory usage."}
     )
     downsample: Optional[bool] = field(default=True)
     lr_scale: Optional[bool] = field(default=True)
@@ -66,7 +70,7 @@ class TrainingArguments(trl.ORPOConfig):#transformers.TrainingArguments): #
         metadata={"help": "Scale factor for role embeddings added to token embeddings."},
     )
     role_encoding_type: str = field(
-        default="additive",
+        default="sinusoidal_rotary",
         metadata={"help": "Role encoding type: additive | sinusoidal_rotary."},
     )
     role_rotary_scale: float = field(
@@ -158,7 +162,11 @@ def train():
     model_args, data_args, training_args, attack_args = parser.parse_args_into_dataclasses()
     data_args.attack = attack_args.attack
 
+    # 内存优化：强制启用gradient checkpointing，减少激活值内存占用
     training_args.gradient_checkpointing = True
+
+    # 设置内存碎片优化参数
+    os.environ['PYTORCH_NPU_ALLOC_CONF'] = 'max_split_size_mb:32'
 
     local_rank = int(os.environ.get("LOCAL_RANK", 0))
     device = torch.device(f"npu:{local_rank}")

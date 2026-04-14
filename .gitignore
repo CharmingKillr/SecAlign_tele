@@ -1,12 +1,23 @@
+# ---- Python ----
 __pycache__
-wandb
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# ---- data directories ----
 /data
 advprompter/exp
-core.*
-huggyllama
-mistralai
-meta-llama
-*.log# ---- checkpoints / weights ----
+data/openai_configs.yaml
+data/annotations*.json
+
+# ---- model directories ----
+huggyllama/
+mistralai/
+meta-llama/
+/workspace/huggingface_model/
+
+# ---- checkpoints / weights ----
 **/checkpoints/
 **/checkpoint/
 **/weights/
@@ -33,3 +44,24 @@ meta-llama
 # ---- logs ----
 *.log
 run.txt
+Ours_*.log
+
+# ---- misc ----
+kernel_meta/
+core.*
+.vscode/
+.idea/
+
+# ---- annotations & predictions (large files) ----
+annotations.json
+predictions_*.json
+leaderboard.csv
+summary.tsv
+*_Hacked.csv
+
+# ---- Jupyter ----
+.ipynb_checkpoints/
+
+# ---- OS ----
+.DS_Store
+Thumbs.db

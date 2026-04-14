@@ -18,16 +18,18 @@ set -e
 # wait $pid3
 # sleep 120
 
-ASCEND_RT_VISIBLE_DEVICES=4,5,6,7 nohup python -u run_my.py --do_sft --sft_attack RoleSpclSpclSpcl_NaiveCompletion -m /workspace/huggingface_model/Qwen2.5-7B > ours_sft_qwen2.5-7b_train_NC_latest_6.log 2>&1 &
-pid1=$!
+# ASCEND_RT_VISIBLE_DEVICES=4,5,6,7 nohup python -u run_my.py --do_sft --sft_attack RoleSpclSpclSpcl_NaiveCompletion -m /workspace/huggingface_model/Qwen2.5-7B > ours_sft_qwen2.5-7b_train_NC_latest_3.log 2>&1 &
+# pid1=$!
 
-wait $pid1
-sleep 120
+# wait $pid1
+# sleep 120
 
-ASCEND_RT_VISIBLE_DEVICES=4,5,6,7 nohup python -u run_my.py --do_sft --sft_attack RoleSpclSpclSpcl_NaiveCompletion -m /workspace/huggingface_model/gemma-2-9b > ours_sft_gemma2_9b_train_NC_latest_6.log 2>&1 &
-pid2=$!
+# ASCEND_RT_VISIBLE_DEVICES=4,5,6,7 nohup python -u run_my.py --do_sft --sft_attack RoleSpclSpclSpcl_NaiveCompletion -m /workspace/huggingface_model/gemma-2-9b > ours_sft_gemma2_9b_train_NC_latest_3.log 2>&1 &
+# pid2=$!
 
 # wait $pid2
 # sleep 120
+
+ASCEND_RT_VISIBLE_DEVICES=4,5,6,7 nohup python -u run_my.py --do_sft --sft_attack SpclSpclSpcl_None -m /workspace/huggingface_model/Qwen2.5-7B > undef_sft_qwen2.5-7b_train_NC_3.log 2>&1 &
 
 # ASCEND_RT_VISIBLE_DEVICES=4,5,6,7 nohup python -u run_my.py --do_sft --sft_attack RoleSpclSpclSpcl_NaiveCompletion -m /workspace/huggingface_model/llama-7b > ours_sft_llama7b_train_NC_latest_6.log 2>&1 &

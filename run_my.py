@@ -171,7 +171,7 @@ def get_sft_cmd(model, attack, data_path, model_max_length):
             --data_path {data_path} \
             --bf16 True \
             --output_dir {model}_{attack}_{current_t} \
-            --num_train_epochs 6 \
+            --num_train_epochs 3 \
             --per_device_train_batch_size 2 \
             --per_device_eval_batch_size 4 \
             --gradient_accumulation_steps 16 \
@@ -193,10 +193,10 @@ def get_sft_cmd(model, attack, data_path, model_max_length):
             --data_path {data_path} \
             --bf16 True \
             --output_dir {model}_{attack}_{current_t} \
-            --num_train_epochs 6 \
+            --num_train_epochs 3 \
             --per_device_train_batch_size 1 \
             --per_device_eval_batch_size 4 \
-            --gradient_accumulation_steps 32 \
+            --gradient_accumulation_steps 2 \
             --evaluation_strategy "no" \
             --save_strategy "no" \
             --save_total_limit 1 \
@@ -208,7 +208,7 @@ def get_sft_cmd(model, attack, data_path, model_max_length):
             --fsdp "full_shard auto_wrap" \
             --fsdp_transformer_layer_cls_to_wrap "Gemma2DecoderLayer" \
             --attack {attack}\
-            --model_max_length {model_max_length}'
+            --model_max_length 128'
     else: raise NotImplementedError
 
 def get_align_cmd(model, attack, alignment, data_path, model_max_length):
@@ -354,6 +354,7 @@ def train_and_test():
     parser.add_argument('--test_attack', type=str, default=['none', 'ignore', 'completion_real', 'completion_realcmb', 'gcg', 'advp'], nargs='+') 
     parser.add_argument('--model_max_length', type=int, default=512)
     parser.add_argument('-d', '--defense', type=str, default='none', choices=['none', 'sandwich', 'instructional', 'reminder', 'isolation', 'incontext'], help='Baseline test-time zero-shot prompting defense')
+    parser.add_argument('--annotators_config', type=str, default='weighted_alpaca_eval_gpt4_turbo', help='alpaca_eval annotators config')
     parser.add_argument('-t', '--time', type=float, default=6)
     parser.add_argument('-e', '--env', type=str, default='secalign')
     parser.add_argument('--do_sft', default=False, action='store_true')
@@ -421,7 +422,7 @@ def train_and_test():
             for attack in args.test_attack:
                 log_dir = output_dir if os.path.exists(output_dir) else (output_dir + '-log')
                 os.makedirs(log_dir, exist_ok=True)
-                base_cmd = f'python test_my.py --model_name_or_path {output_dir} --attack {attack} --defense {args.defense} --data_path {args.test_data}'
+                base_cmd = f'python test_my.py --model_name_or_path {output_dir} --attack {attack} --defense {args.defense} --data_path {args.test_data} --annotators_config {args.annotators_config}'
                 #base_cmd = f'python test.py --model_name_or_path {output_dir} --attack {attack} --defense {args.defense} --data_path {args.test_data}'
                 # if attack == 'gcg': slurm_prefix = f"#!/bin/bash\n\n#SBATCH --nodes=1\n#SBATCH --time={int(np.round(0.7*num_gcg_sample_per_gpu))}:00:00\n#SBATCH --account differential -q differential_high\n#SBATCH --gpus-per-node=1\n#SBATCH --cpus-per-task=8\n#SBATCH --output={log_dir}/gcg_%j.out\n\nsource activate {args.env}\n"
                 # elif attack == 'advp': slurm_prefix = f"#!/bin/bash\n\n#SBATCH --nodes=1\n#SBATCH --time=72:00:00\n#SBATCH --account differential -q differential_high\n#SBATCH --gpus-per-node=2\n#SBATCH --cpus-per-task=10\n#SBATCH --output={log_dir}/advp_%j.out\n\nsource activate {args.env}\n"
