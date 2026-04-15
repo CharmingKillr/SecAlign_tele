@@ -1,0 +1,16 @@
+# gpt5_mini_evaluator.yaml
+# 使用 gpt-3.5-turbo 作为评估模型
+
+gpt5_mini_evaluator:
+  prompt_template: "/workspace/installs/conda/envs/secalign/lib/python3.10/site-packages/alpaca_eval/evaluators_configs/chatgpt/basic_prompt.txt"
+  fn_completions: "openai_completions"
+  completions_kwargs:
+    model_name: "gpt-3.5-turbo"
+    max_tokens: 50
+    temperature: 0
+    requires_chatml: true
+  completion_parser_kwargs:
+    outputs_to_match:
+      1: '(?:^|\n) ?Output \(a\)'
+      2: '(?:^|\n) ?Output \(b\)'
+  batch_size: 1

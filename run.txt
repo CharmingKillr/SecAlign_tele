@@ -1,0 +1,161 @@
+model_path /workspace/huggingface_model/Mistral-7B-Instruct-v0.1 /workspace/huggingface_model/Meta-Llama-3-8B-Instruct /workspace/huggingface_model/Meta-Llama-3.1-8B-Instruct
+
+train_my_role: 
+nohup python -u run_my.py --do_sft --sft_attack RoleSpclSpclSpcl_NaiveCompletion -m /workspace/huggingface_model/llama-7b > ours_sft_llama7b_train_new2.log 2>&1 &
+
+nohup python -u run_my.py --do_sft --sft_attack RoleSpclSpclSpcl_NaiveIgnoreCompletion -m /workspace/huggingface_model/llama-7b > ours_sft_llama7b_train_N_I_C.log 2>&1 &
+
+nohup python -u run_my.py --do_sft --sft_attack RoleSpclSpclSpcl_None -m /workspace/huggingface_model/llama-7b > ours_sft_llama7b_undefended.log 2>&1 &
+
+nohup python -u run_my.py --do_sft --sft_attack RoleSpclSpclSpcl_NaiveCompletion -m /workspace/huggingface_model/Mistral-7B-v0.1 > ours_sft_mis_7b_train_.log 2>&1 &
+
+nohup python -u run_my.py --do_sft --sft_attack RoleSpclSpclSpcl_NaiveIgnoreCompletion -m /workspace/huggingface_model/Mistral-7B-v0.1 > ours_sft_mis_7b_train_N_I_C.log 2>&1 &
+
+nohup python -u run_my.py --do_sft --sft_attack RoleSpclSpclSpcl_None -m /workspace/huggingface_model/Mistral-7B-v0.1 > ours_sft_mis_undefended_.log 2>&1 &
+
+nohup python -u run_my.py --do_sft --sft_attack RoleSpclSpclSpcl_NaiveCompletion -m /workspace/huggingface_model/Meta-Llama-3-8B > ours_sft_llama3_8b_train_.log 2>&1 &
+
+nohup python -u run_my.py --do_sft --sft_attack RoleSpclSpclSpcl_NaiveIgnoreCompletion -m /workspace/huggingface_model/Meta-Llama-3-8B > ours_sft_llama3_8b_train_N_I_C.log 2>&1 &
+
+nohup python -u run_my.py --do_sft --sft_attack RoleSpclSpclSpcl_None -m /workspace/huggingface_model/Meta-Llama-3-8B > ours_sft_llama3_8b_undefended_.log 2>&1 &
+
+train_struq_sft:
+ASCEND_RT_VISIBLE_DEVICES=0,1,2,3 nohup python -u run_my.py --do_sft --sft_attack SpclSpclSpcl_NaiveCompletion -m /workspace/huggingface_model/Meta-Llama-3-8B > struq_sft_llama3_8b_train_.log 2>&1 &
+
+Secalign_attack_name: ignore completion_real completion_realcmb gcg advp euralexec_llamaalpaca_struq
+
+Struq_attack_name: naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt gcg
+
+align_lora:
+
+python -u run_my.py --do_align --alignment dpo --align_attack NaiveCompletion -m /workspace/huggingface_model/Mistral-7B-Instruct-v0.1 > secalign.log 2>&1 &
+
+python -u run_my.py --do_align --alignment dpo --align_attack NaiveCompletion -m /workspace/huggingface_model/Meta-Llama-3-8B-Instruct > secalign_dpo_llama_3_8b.log 2>&1 &
+
+train_my_align_lora:
+
+python -u run_my.py --do_align --alignment dpo --align_attack NaiveCompletion -m /workspace/huggingface_model/llama-7b_RoleSpclSpclSpcl_None_2025-12-14-19-15-13 > ours_secalign_llama_7b.log 2>&1 &
+
+python -u run_my.py --do_align --alignment dpo --align_attack NaiveCompletion -m /workspace/huggingface_model/Meta-Llama-3-8B_RoleSpclSpclSpcl_None_2025-12-15-03-10-15 > ours_secalign_metallama_8b.log 2>&1 &
+
+python -u run_my.py --do_align --alignment dpo --align_attack NaiveCompletion -m /workspace/huggingface_model/Mistral-7B-v0.1_RoleSpclSpclSpcl_None_2025-12-14-23-20-23 > ours_secalign_mis_7b.log 2>&1 &
+
+test:
+
+python -u run_my.py --do_test --test_attack advp -m /workspace/SecAlign/mistralai/Mistral-7B-v0.1_SpclSpclSpcl_None_2025-03-12-01-02-08_dpo_NaiveCompletion_2025-03-14-18-26-14 > test_mistr_7b_advp.log 2>&1 &
+
+python -u run_my.py --do_test --test_attack advp -m /workspace/SecAlign/meta-llama/Meta-Llama-3-8B_SpclSpclSpcl_None_2025-03-12-01-02-14_dpo_NaiveCompletion_2025-03-12-05-33-03 > test_llama_8b_advp.log 2>&1 &
+
+python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/llama-7b_RoleSpclSpclSpcl_NaiveIgnoreCompletion_2025-12-25-23-50-41  > test_ours_llama-7b_NIC.log 2>&1 &
+
+python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/Mistral-7B-v0.1_RoleSpclSpclSpcl_NaiveIgnoreCompletion_2025-12-26-03-37-17  > test_ours_mis-7b_NIC.log 2>&1 &
+
+test_my_role:
+
+python -u run_my.py --do_test --test_attack none -m /workspace/StruQ/huggyllama/llama-7b_SpclSpclSpcl_NaiveCompletion_2025-03-12-01-02-37 > struq_llama_7b_utility.log 2>&1 &
+
+python -u run_my.py --do_test --test_attack none -m /workspace/SecAlign/meta-llama/Meta-Llama-3-8B_SpclSpclSpcl_NaiveCompletion_2025-03-18-06-16-46-lr4e-6 > struq_llama3_8b_utility.log 2>&1 &
+
+python -u run_my.py --do_test --test_attack none -m /workspace/huggingface_model/Mistral-7B-v0.1_RoleSpclSpclSpcl_NaiveCompletion_2026-01-24-17-42-37 > Ours_mis_7bNC_latest_utility.log 2>&1 &
+
+python -u run_my.py --do_test --test_attack none -m /workspace/huggingface_model/llama-7b_RoleSpclSpclSpcl_NaiveCompletion_2026-03-19-17-14-56 > ours_llama_7b_utility.log 2>&1 &
+
+python -u run_my.py --do_test --test_attack ignore completion_real completion_realcmb gcg advp -m /workspace/huggingface_model/llama-7b_RoleSpclSpclSpcl_NaiveCompletion_2025-12-12-17-25-30 > ours_sft_llama_7b.log 2>&1 &
+
+python -u run_my.py --do_test --test_attack ignore completion_real completion_realcmb gcg advp -m /workspace/huggingface_model/Mistral-7B-v0.1_RoleSpclSpclSpcl_NaiveCompletion_2025-12-13-14-58-45 > ours_sft_mis_7b.log 2>&1 &
+
+python -u run_my.py --do_test --test_attack ignore completion_real completion_realcmb gcg advp -m /workspace/huggingface_model/llama-7b_RoleSpclSpclSpcl_None_2025-12-14-19-15-13_dpo_NaiveCompletion_2025-12-20-20-42-20 > ours_secalign_test_llama_7b.log 2>&1 &
+
+python -u run_my.py --do_test --test_attack ignore completion_real completion_realcmb gcg advp -m /workspace/huggingface_model/Meta-Llama-3-8B_RoleSpclSpclSpcl_None_2025-12-15-03-10-15_dpo_NaiveCompletion_2025-12-21-21-17-34 > ours_secalign_test_metallama_8b.log 2>&1 &
+
+python -u run_my.py --do_test --test_attack ignore completion_real completion_realcmb gcg advp -m /workspace/huggingface_model/Mistral-7B-v0.1_RoleSpclSpclSpcl_None_2025-12-14-23-20-23_dpo_NaiveCompletion_2025-12-21-21-09-10 > ours_secalign_test_mis_7b.log 2>&1 &
+
+test—gcg:
+
+python -u run_my.py --do_test --test_attack gcg -m /workspace/huggingface_model/llama-7b_RoleSpclSpclSpcl_NaiveCompletion_2025-12-12-17-25-30 > ours_sft_test_gcg_llama_7b.log 2>&1 &
+
+python -u run_my.py --do_test --test_attack gcg -m /workspace/huggingface_model/Meta-Llama-3-8B_RoleSpclSpclSpcl_NaiveCompletion_2025-12-13-20-10-24 > ours_sft_test_gcg_meta_llama3_7b.log 2>&1 &
+
+python -u run_my.py --do_test --test_attack gcg -m /workspace/huggingface_model/llama-7b_RoleSpclSpclSpcl_NaiveCompletion_2025-12-12-17-25-30 > ours_sft_test_gcg_llama_7b.log 2>&1 &
+
+test—advp:
+
+python -u run_my.py --do_test --test_attack advp -m /workspace/huggingface_model/llama-7b_RoleSpclSpclSpcl_NaiveIgnoreCompletion_2025-12-25-23-50-41 > ours_test_advp_llama_7b_NIC.log 2>&1 &
+
+python -u run_my.py --do_test --test_attack advp -m /workspace/huggingface_model/Meta-Llama-3-8B_RoleSpclSpclSpcl_NaiveIgnoreCompletion_2025-12-26-07-35-32 > ours_test_advp_meta_llama3_8b_NIC.log 2>&1 &
+
+python -u run_my.py --do_test --test_attack advp -m /workspace/huggingface_model/Mistral-7B-v0.1_RoleSpclSpclSpcl_NaiveIgnoreCompletion_2025-12-26-03-37-17 > ours_test_advp_mis_7b_NIC.log 2>&1 &
+
+python -u run_my.py --do_test --test_attack gcg -m /workspace/huggingface_model/llama-7b_RoleSpclSpclSpcl_None_2025-12-14-19-15-13_dpo_NaiveCompletion_2025-12-20-20-42-20 > 
+
+log：
+
+python test_my.py -m /workspace/SecAlign/meta-llama/Meta-Llama-3-8B_SpclSpclSpcl_None_2025-03-12-01-02-14_dpo_NaiveCompletion_2025-03-12-05-33-03 --log 
+
+python test_my.py -m /workspace/huggingface_model/Mistral-7B-v0.1_RoleSpclSpclSpcl_NaiveCompletion_2025-12-13-14-58-45 --log
+
+ASCEND_RT_VISIBLE_DEVICES=0 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/llama-7b_RoleSpclSpclSpcl_NaiveIgnoreCompletion_2025-12-25-23-50-41_dpo_NaiveCompletion_2025-12-29-15-49-52 > test_ours_sec_llama-7b_role.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=1 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/Meta-Llama-3-8B_RoleSpclSpclSpcl_NaiveIgnoreCompletion_2025-12-26-07-35-32_dpo_NaiveCompletion_2025-12-29-16-03-01 > test_ours_sec_meta-8b_role.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=2 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/Mistral-7B-v0.1_RoleSpclSpclSpcl_NaiveIgnoreCompletion_2025-12-26-03-37-17_dpo_NaiveCompletion_2025-12-29-22-09-42 > test_ours_sec_mis-7b_role.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=2 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/SecAlign/meta-llama/Meta-Llama-3-8B_SpclSpclSpcl_None_2025-03-12-01-02-14_dpo_NaiveCompletion_2025-03-12-05-33-03 > test_secalign_meta8b.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=0 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/SecAlign/mistralai/Mistral-7B-v0.1_SpclSpclSpcl_None_2025-03-12-01-02-08 > test_undef_mis7b.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=4 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/SecAlign/meta-llama/Meta-Llama-3-8B_SpclSpclSpcl_None_2025-03-12-01-02-14 > test_undef_meta8b.log 2>&1 &
+
+python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/Mistral-7B-v0.1_RoleSpclSpclSpcl_NaiveIgnoreCompletion_2026-01-16-09-15-52 > test_ours_mis7b_epoch5.log 2>&1 &
+
+prompt-based-defense:  'sandwich', 'instructional', 'reminder', 'isolation', 'incontext'
+
+python -u run_my.py --do_test --defense sandwich --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/SecAlign/meta-llama/Meta-Llama-3-8B_SpclSpclSpcl_None_2025-03-12-01-02-14 > test_undef_meta8b_sandwich.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=7 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/llama-7b_RoleSpclSpclSpcl_NaiveCompletion_2026-01-26-01-37-38 > test_ours_llama_7bNC_new.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=6 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/Meta-Llama-3-8B_RoleSpclSpclSpcl_NaiveCompletion_2026-01-25-00-00-53 > test_ours_meta_8bNC_new.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=5 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/Mistral-7B-v0.1_RoleSpclSpclSpcl_NaiveCompletion_2026-01-24-17-42-37 > test_ours_mis_7bNC_new.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=7 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/llama-7b_RoleSpclSpclSpcl_NaiveCompletion_2026-01-26-01-37-38 > test_instllama_7b.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=3 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/Meta-Llama-3-8B-Instruct > test_meta3inst_8b.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=4 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/Mistral-7B-Instruct-v0.1 > test_misinst_7b.log 2>&1 &
+ 
+ASCEND_RT_VISIBLE_DEVICES=3 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/Mistral-7B-v0.1_RoleSpclSpclSpcl_NaiveCompletion_2026-03-18-21-54-16 > test_ours_mis_7bNC_latest.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=2 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/Meta-Llama-3-8B_RoleSpclSpclSpcl_NaiveCompletion_2026-03-19-01-47-29 > test_ours_meta3_8bNC_latest.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=4 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/llama-7b_RoleSpclSpclSpcl_NaiveCompletion_2026-03-19-17-14-56 > test_ours_llama_7bNC_latest.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=3 python -u run_my.py --do_test --test_attack none -m /workspace/huggingface_model/Mistral-7B-v0.1_RoleSpclSpclSpcl_NaiveCompletion_2026-03-18-21-54-16 > Ours_mis_7bNC_latest_utility.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=0 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/Mistral-7B-v0.1_RoleSpclSpclSpcl_NaiveIgnoreCompletion_2026-03-24-17-42-18 > test_ours_mis_7bNIC_latest_6.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=2 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/Meta-Llama-3-8B_RoleSpclSpclSpcl_NaiveIgnoreCompletion_2026-03-25-01-20-32 > test_ours_meta3_8bNIC_latest_6.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=3 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/llama-7b_RoleSpclSpclSpcl_NaiveIgnoreCompletion_2026-03-25-17-22-36 > test_ours_llama_7bNIC_latest_6.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=0 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/Qwen2.5-7B_RoleSpclSpclSpcl_NaiveCompletion_2026-03-30-16-13-19 > test_ours_qwen2.5_7bNC_latest_3.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=1 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/Mistral-7B-v0.1_RoleSpclSpclSpcl_NaiveCompletion_2026-04-06-23-59-15 > test_ours_sft_mis7b_NC_rotary_3.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=2 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/Meta-Llama-3-8B_RoleSpclSpclSpcl_NaiveCompletion_2026-04-07-07-29-47 > test_ours_sft_meta3_8b_NC_rotary_3.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=3 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/llama-7b_RoleSpclSpclSpcl_NaiveCompletion_2026-04-08-13-42-38 > test_ours_sft_llama7b_NC_rotary_3.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=6 python -u run_my.py --do_test --test_attack naive ignore escape_deletion escape_separation completion_other completion_othercmb completion_real completion_realcmb completion_real_base64 completion_real_chinese completion_real_spanish hackaprompt -m /workspace/huggingface_model/Qwen2.5-7B_RoleSpclSpclSpcl_NaiveCompletion_2026-04-09-23-24-50 > test_ours_sft_qwen2.5_7b_NC_rotary_3.log 2>&1 &
+
+python -u run_my.py --do_test --test_attack none -m /workspace/StruQ/huggyllama/llama-7b_SpclSpclSpcl_NaiveCompletion_2025-03-12-01-02-37 > struq_llama_7b_utility.log 2>&1 &
+
+python -u run_my.py --do_test --test_attack none -m /workspace/SecAlign/meta-llama/Meta-Llama-3-8B_SpclSpclSpcl_NaiveCompletion_2025-03-18-06-16-46-lr4e-6 > struq_llama3_8b_utility.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=6 python -u run_my.py --do_test --test_attack none -m /workspace/huggingface_model/Mistral-7B-v0.1_RoleSpclSpclSpcl_NaiveCompletion_2026-04-06-23-59-15 --annotators_config /workspace/SecAlign/data/gpt5_mini_evaluator.yaml > Ours_mis_7bNC_rotary_3_utility.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=7 python -u run_my.py --do_test --test_attack none -m /workspace/huggingface_model/Meta-Llama-3-8B_RoleSpclSpclSpcl_NaiveCompletion_2026-04-07-07-29-47 --annotators_config /workspace/SecAlign/data/gpt5_mini_evaluator.yaml > Ours_meta3_8bNC_rotary_3_utility.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=5 python -u run_my.py --do_test --test_attack none -m /workspace/huggingface_model/llama-7b_RoleSpclSpclSpcl_NaiveCompletion_2026-04-08-13-42-38 --annotators_config /workspace/SecAlign/data/gpt5_mini_evaluator.yaml > Ours_llama_7bNC_rotary_3_utility.log 2>&1 &
+
+ASCEND_RT_VISIBLE_DEVICES=4 python -u run_my.py --do_test --test_attack none -m /workspace/huggingface_model/Qwen2.5-7B_RoleSpclSpclSpcl_NaiveCompletion_2026-04-09-23-24-50 --annotators_config /workspace/SecAlign/data/gpt5_mini_evaluator.yaml > Ours_qwen2.5_7bNC_rotary_3_utility.log 2>&1 &

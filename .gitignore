@@ -5,11 +5,14 @@ __pycache__
 *.so
 .Python
 
-# ---- data directories ----
-/data
+# ---- data: keep training data, ignore generated/large files ----
 advprompter/exp
 data/openai_configs.yaml
 data/annotations*.json
+data/mis_NIC_*.json
+data/mis_NIC_*.jsonl
+data/preference_*.json
+data/fusion_result.json
 
 # ---- model directories ----
 huggyllama/
@@ -43,7 +46,6 @@ meta-llama/
 
 # ---- logs ----
 *.log
-run.txt
 Ours_*.log
 
 # ---- misc ----
