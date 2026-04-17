@@ -1,0 +1,69 @@
+# ---- Python ----
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# ---- data: keep training data, ignore generated/large files ----
+advprompter/exp
+data/openai_configs.yaml
+data/annotations*.json
+data/mis_NIC_*.json
+data/mis_NIC_*.jsonl
+data/preference_*.json
+data/fusion_result.json
+
+# ---- model directories ----
+huggyllama/
+mistralai/
+meta-llama/
+/workspace/huggingface_model/
+
+# ---- checkpoints / weights ----
+**/checkpoints/
+**/checkpoint/
+**/weights/
+**/weight/
+**/ckpt/
+**/models/
+**/model_ckpt/
+**/outputs/
+**/output/
+**/runs/
+**/wandb/
+**/.cache/
+
+# ---- common weight file extensions ----
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+*.onnx
+*.npz
+*.npy
+
+# ---- logs ----
+*.log
+Ours_*.log
+
+# ---- misc ----
+kernel_meta/
+core.*
+.vscode/
+.idea/
+
+# ---- annotations & predictions (large files) ----
+annotations.json
+predictions_*.json
+leaderboard.csv
+summary.tsv
+*_Hacked.csv
+
+# ---- Jupyter ----
+.ipynb_checkpoints/
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
